@@ -1,14 +1,14 @@
 {
   "name": "paxa-dictate",
   "private": true,
-  "version": "1.1.2",
+  "version": "1.1.3",
   "license": "MIT",
   "repository": "github:krist7599555/paxa-dictate",
   "type": "module",
   "description": "Hold-to-talk Thai/English dictation for macOS, typed into any app, with Paxa PoopeyASR by Paxa Labs",
   "scripts": {
     "build": "swiftc -O helper.swift -o bin/helper && npm run ui",
-    "ui": "esbuild src/ui/app.ts --bundle --format=esm --minify --loader:.svg=dataurl --outfile=dist/ui/app.js --log-level=warning",
+    "ui": "esbuild src/ui/app.ts --bundle --format=esm --minify --loader:.svg=dataurl --loader:.css=text --outfile=dist/ui/app.js --log-level=warning",
     "start": "npm run ui && node src/main.ts",
     "typecheck": "tsc",
     "test": "node --test src/",

@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 APP=dist/PaxaDictate.app
 rm -rf dist && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-swiftc -O helper.swift -o "$APP/Contents/MacOS/helper"
+swiftc -O -target arm64-apple-macos14 helper.swift -o "$APP/Contents/MacOS/helper"
 # The banner gives bundled CommonJS (undici) a require() for Node built-ins.
 npx esbuild src/main.ts --bundle --platform=node --format=esm --log-level=warning --outfile=dist/main.mjs \
   --banner:js='import { createRequire as __bannerRequire } from "node:module"; const require = __bannerRequire(import.meta.url);'
@@ -16,7 +16,7 @@ EOF
 (cd dist && node --build-sea sea.json >/dev/null)
 mv dist/PaxaDictate "$APP/Contents/MacOS/"
 cp sounds/start.wav assets/AppIcon.icns "$APP/Contents/Resources/"
-npx esbuild src/ui/app.ts --bundle --format=esm --minify --loader:.svg=dataurl --log-level=warning --outfile="$APP/Contents/Resources/app.js"
+npx esbuild src/ui/app.ts --bundle --format=esm --minify --loader:.svg=dataurl --loader:.css=text --log-level=warning --outfile="$APP/Contents/Resources/app.js"
 
 cat > "$APP/Contents/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -28,6 +28,7 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
   <key>CFBundleExecutable</key><string>PaxaDictate</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
   <key>NSMicrophoneUsageDescription</key><string>Paxa Dictate listens while you hold the hotkey and types what you say.</string>
   <key>NSHumanReadableCopyright</key><string>Unofficial app, not made by Paxa Labs. Speech recognition: Paxa PoopeyASR by Paxa Labs (CC BY-SA 4.0)</string>

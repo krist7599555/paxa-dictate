@@ -209,11 +209,8 @@ func mic() {
     let n = Int(out.frameLength)
     if n > 0 { FileHandle.standardOutput.write(Data(bytes: out.floatChannelData![0], count: n * 4)) }
   }
-  // The non-deprecated form throws; Swift sees it only as __installTap (NS_REFINED_FOR_SWIFT, no overlay yet),
-  // and since its NSError** is not the last parameter, the import keeps an empty `error: ()` argument.
-  do { try input.__installTap(onBus: 0, bufferSize: AVAudioFrameCount(inFormat.sampleRate / 10), format: inFormat, error: (), block: tap) } catch {
-    fail("Cannot read the microphone: \(error)")
-  }
+  // ponytail: deprecated in macOS 27, but its throwing replacement exists only in the macOS 27 SDK; switch once macOS 14-26 support is dropped.
+  input.installTap(onBus: 0, bufferSize: AVAudioFrameCount(inFormat.sampleRate / 10), format: inFormat, block: tap)
   do { try engine.start() } catch { fail("Cannot start the microphone: \(error)") }
   dispatchMain()
 }

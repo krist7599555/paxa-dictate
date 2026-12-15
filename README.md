@@ -34,7 +34,7 @@ Limits, from the model: no punctuation, numbers are written as words, and speak 
 3. The app is not notarized. The first time, right-click it → **Open** (or System Settings → Privacy & Security → **Open Anyway**).
 4. Allow **Paxa Dictate** in System Settings → Privacy & Security: **Microphone**, **Accessibility** and **Input Monitoring**, then reopen it.
 
-Needs a Mac with Apple silicon. The first launch downloads the 57 MB weights to `~/.cache/paxa-poopeyasr`.
+Needs macOS 14 or newer on Apple silicon. The first launch downloads the 57 MB weights to `~/.cache/paxa-poopeyasr`.
 
 ## Build the app
 

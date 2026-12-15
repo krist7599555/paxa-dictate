@@ -7,6 +7,8 @@ import { State } from "../protocol.ts"
 import { parseWords } from "../words.ts"
 // @ts-expect-error esbuild inlines it as a data: URL (--loader:.svg=dataurl)
 import logo from "../../assets/icon.svg"
+// @ts-expect-error esbuild inlines it as a string (--loader:.css=text)
+import css from "./style.css"
 
 const token = new URLSearchParams(location.search).get("t") ?? ""
 const call = (method: string, path: string, body?: string) =>
@@ -111,34 +113,34 @@ const AppNoDeps = Html.component({
       : ["live", "กำลังพิมพ์ลงแอปที่เปิดอยู่"]
     return h.div(
       h.header(
-        h.img.attrs({ class: "logo", src: logo as string, alt: "" }),
-        h.h1("Paxa Dictate ", h.span.attr("class", "tag").children("Unofficial")),
-        h.span.attrs({ class: `pill ${tone}`, role: "status" }).children(label)
+        h.img.class("logo").attrs({ src: logo as string, alt: "" }),
+        h.h1("Paxa Dictate ", h.span.class("tag").children("Unofficial")),
+        h.span.class("pill", tone).attr("role", "status").children(label)
       ),
       h.main(
-        h.p.attr("class", "lead").children("พูดไทยหรืออังกฤษแล้วได้ข้อความ เสียงไม่ออกจากเครื่องนี้"),
-        h.div.attr("class", listeningHere ? "card live" : "card").children(
+        h.p.class("lead").children("พูดไทยหรืออังกฤษแล้วได้ข้อความ เสียงไม่ออกจากเครื่องนี้"),
+        h.div.class("card", listeningHere && "live").children(
           h.label.attr("for", "text").children("ข้อความของคุณ"),
           h.textarea
             .attrs({ id: "text", placeholder: "กด เริ่มพูด แล้วพูดได้เลย ข้อความจะขึ้นที่นี่และแก้ไขได้" })
             .prop("readOnly", listeningHere)
             .value(text)
             .on("input", ({ value }) => Message.EditedText({ text: value })),
-          h.div.attr("class", "foot").children(
-            h.span.attr("class", "hint").children("ในแอปอื่น: กด ", h.kbd(hotkey), " ค้างไว้แล้วพูด"),
-            h.button.attr("class", "ghost").disabled(text === "" || listeningHere).on("click", Message.ClickedCopy())
+          h.div.class("foot").children(
+            h.span.class("hint").children("ในแอปอื่น: กด ", h.kbd(hotkey), " ค้างไว้แล้วพูด"),
+            h.button.class("ghost").disabled(text === "" || listeningHere).on("click", Message.ClickedCopy())
               .children(model.flash === "copied" ? "คัดลอกแล้ว ✓" : "คัดลอก"),
             listeningHere
-              ? h.button.attr("class", "primary live").on("click", Message.ClickedStop()).children("หยุด")
-              : h.button.attr("class", "primary").disabled(status !== "ready").on("click", Message.ClickedTalk()).children("เริ่มพูด")
+              ? h.button.class("primary live").on("click", Message.ClickedStop()).children("หยุด")
+              : h.button.class("primary").disabled(status !== "ready").on("click", Message.ClickedTalk()).children("เริ่มพูด")
           )
         ),
         h.section(
           h.h2(
             "คำเฉพาะ",
-            h.span.attrs({ class: "saved", role: "status" }).children(model.flash === "saved" ? "บันทึกแล้ว ✓" : "")
+            h.span.class("saved").attr("role", "status").children(model.flash === "saved" ? "บันทึกแล้ว ✓" : "")
           ),
-          h.p.attr("class", "help").children("คำที่ต้องสะกดให้ถูก คั่นด้วยจุลภาค · เอไอ=AI แปลงคำไทยเป็นอังกฤษ · Enter บันทึก"),
+          h.p.class("help").children("คำที่ต้องสะกดให้ถูก คั่นด้วยจุลภาค · เอไอ=AI แปลงคำไทยเป็นอังกฤษ · Enter บันทึก"),
           h.input
             .attrs({ "aria-label": "คำเฉพาะ", placeholder: "AI, TPS, LLM, Claude Code" })
             .value(model.words ?? wordList(state?.words ?? ""))
@@ -163,4 +165,5 @@ const App = AppNoDeps.pipe(
   Component.provide(Layer.mergeAll(DaemonState.layer, StartTalking.layer, StopTalking.layer, SaveWords.layer, CopyText.layer, ClearFlash.layer))
 )
 
+document.head.append(Object.assign(document.createElement("style"), { textContent: css }))
 Layer.launch(Layer.suspend(() => BrowserHost.mount(App, {}, document.getElementById("app")!))).pipe(Effect.runFork)

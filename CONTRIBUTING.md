@@ -22,7 +22,7 @@ npm run app        # check the .app and .dmg still build
 ## Layout
 
 - `src/main.ts`: the daemon (Effect): model, hotkey, typing, special words.
-- `src/server.ts` and `src/ui/app.ts`: the window (a local page in a WKWebView).
+- `src/server.ts`, `src/ui/app.ts` and `src/ui/style.css`: the window (a local page in a WKWebView).
 - `src/words.ts`: special-word matching, with tests in `src/words.test.ts`.
 - `helper.swift`: the native helper: hotkey tap, microphone, typing, menu bar, window.
 - `scripts/build-app.sh`: builds `dist/PaxaDictate.app` and `dist/PaxaDictate.dmg`.
