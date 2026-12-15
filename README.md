@@ -34,6 +34,8 @@ Limits, from the model: no punctuation, numbers are written as words, and speak 
 3. The app is not notarized. The first time, right-click it → **Open** (or System Settings → Privacy & Security → **Open Anyway**).
 4. Allow **Paxa Dictate** in System Settings → Privacy & Security: **Microphone**, **Accessibility** and **Input Monitoring**, then reopen it.
 
+**Updates:** the menu bar icon shows the version and checks GitHub once a day (switch it off there, or press **Check for Updates…**). When a new version is out, click **Update to …**: the app downloads it, checks it, replaces itself and reopens, and keeps your permissions. Versions before 1.2.0 need the dmg once more.
+
 Needs macOS 14 or newer on Apple silicon. The first launch downloads the 57 MB weights to `~/.cache/paxa-poopeyasr`.
 
 ## Build the app
@@ -45,7 +47,7 @@ npm run app        # -> dist/PaxaDictate.app and dist/PaxaDictate.dmg (drag the 
 
 It lives in the menu bar (hourglass while loading, mic when ready, filled mic while listening); Quit is in its menu.
 A window opens at launch (again from the menu: **Open Paxa Dictate…**, ⌘O): click **เริ่มพูด** to dictate into its text box instead of the focused app, then copy the text. Closing the window keeps the app running.
-The app is signed ad hoc, so a rebuild may ask for Accessibility again.
+The app is signed with a self-signed certificate made on the first build (see [CONTRIBUTING.md](CONTRIBUTING.md)), so a rebuild keeps its permissions.
 
 ## Develop
 

@@ -37,10 +37,44 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 EOF
 plutil -replace CFBundleShortVersionString -string "$(node -p 'require("./package.json").version')" "$APP/Contents/Info.plist"
 
-# Ad-hoc signature: fine on this Mac; another Mac needs right-click > Open (no notarization).
-codesign --force -s - "$APP/Contents/MacOS/helper"
-codesign --force -s - "$APP/Contents/MacOS/PaxaDictate"
-codesign --force -s - "$APP"
+# One self-signed certificate signs every build, so macOS keeps the Microphone, Accessibility and Input Monitoring grants across
+# updates (an ad-hoc signature changes with each build) and the app only accepts updates signed by the same certificate.
+# It is made once, in its own keychain next to the password that unlocks it. Back up that folder: with a new certificate everyone
+# must install from the dmg and allow the permissions again. Another Mac, or CI, makes its own, good for a test build only.
+# Not notarized: another Mac needs right-click > Open.
+KEYS="${PAXA_SIGNING_DIR:-$HOME/.config/paxa-dictate/signing}"
+KC="$KEYS/sign.keychain-db"
+if [ ! -f "$KC" ]; then
+  mkdir -p "$KEYS" && chmod 700 "$KEYS"
+  T=$(mktemp -d)
+  cat > "$T/c.cnf" <<'EOF'
+[req]
+distinguished_name=dn
+x509_extensions=v3
+prompt=no
+[dn]
+CN=Paxa Dictate Signing
+[v3]
+basicConstraints=critical,CA:false
+keyUsage=critical,digitalSignature
+extendedKeyUsage=critical,codeSigning
+EOF
+  # /usr/bin/openssl: its .p12 is one macOS can import
+  /usr/bin/openssl rand -hex 16 > "$KEYS/password" && chmod 600 "$KEYS/password"
+  /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 7300 -config "$T/c.cnf" -keyout "$T/k.pem" -out "$T/c.pem" 2>/dev/null
+  /usr/bin/openssl pkcs12 -export -inkey "$T/k.pem" -in "$T/c.pem" -out "$T/c.p12" -passout "pass:$(cat "$KEYS/password")"
+  security create-keychain -p "$(cat "$KEYS/password")" "$KC"
+  security unlock-keychain -p "$(cat "$KEYS/password")" "$KC"
+  security import "$T/c.p12" -k "$KC" -P "$(cat "$KEYS/password")" -T /usr/bin/codesign >/dev/null
+  security set-key-partition-list -S apple-tool:,apple: -s -k "$(cat "$KEYS/password")" "$KC" >/dev/null
+  rm -rf "$T"
+  echo "Made the signing certificate in $KEYS (back it up)"
+fi
+security unlock-keychain -p "$(cat "$KEYS/password")" "$KC"
+SIGN=(codesign --force -s "Paxa Dictate Signing" --keychain "$KC")
+"${SIGN[@]}" "$APP/Contents/MacOS/helper"
+"${SIGN[@]}" "$APP/Contents/MacOS/PaxaDictate"
+"${SIGN[@]}" "$APP"
 echo "Built $APP"
 
 # Disk image: the app plus an Applications link, so it installs by drag and drop.
